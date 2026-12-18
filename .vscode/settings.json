@@ -1,0 +1,8 @@
+{
+    "tinymist.typstExtraArgs": [
+        "--package-path",
+        "packages",
+        "--package-cache-path",
+        ".typst-cache"
+    ]
+}

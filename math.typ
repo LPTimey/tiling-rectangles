@@ -10,7 +10,7 @@
   margin: 15mm,
 )
 
-#import "@preview/cetz:0.3.4" as cetz
+#import "@preview/cetz:0.5.3" as cetz
 
 // Gegeben
 #let width_O = 238.7

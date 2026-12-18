@@ -2,4 +2,5 @@
 * text=auto
 
 # Preserve vendored dependency contents exactly
-/vendor/** -text
+/packages/** -text
+/.typst-chache/** -text
