@@ -13,9 +13,9 @@
 #import "@preview/cetz:0.5.3" as cetz
 
 // Gegeben
+#let angle = 315deg
 #let width_O = 238.7
 #let height_O = 50
-#let angle = 315deg
 #let A = (0, 0)
 #let B = (0, height_O)
 #let C = (width_O, height_O)
@@ -29,6 +29,7 @@
 #let width_repeat = 1;
 #let height_repeat = 6;
 
+#let cot(x) = 1 / calc.tan(x)
 #let sign(x) = if x < 0 { -1 } else if x > 0 { 1 } else { 0 }
 #let lineLen((x_1, y_1), (x_2, y_2)) = {
   calc.sqrt(calc.pow((x_1 - x_2), 2) + calc.pow((y_1 - y_2), 2))
@@ -59,8 +60,8 @@
       B.at(1),
     )
     let P = (
-      height_O * calc.abs(calc.tan(angle)) + offset_width * (iter - 2),
-      height_O * (0.5 + 0.5 * sign(calc.tan(angle))),
+      height_O * calc.abs(cot(angle)) + offset_width * (iter - 2),
+      height_O * (0.5 + 0.5 * sign(cot(angle))),
     )
     (iter: iter, StartPunkt: S, EndPunkt: P)
   })
@@ -164,7 +165,7 @@ Gesucht:
       } else if hilfslinie.iter == 1 {
         content(
           hilfslinie.EndPunkt,
-          text(fill: hilfslinien-farbe.darken(50%))[$\ P_0,P_#(hilfslinien_anzahl - 1)$],
+          text(fill: hilfslinien-farbe.darken(50%))[$\ P_1,P_#(hilfslinien_anzahl - 1)$],
           anchor: "north",
         )
       } else if hilfslinie.iter == hilfslinien_anzahl - 2 {
@@ -176,7 +177,7 @@ Gesucht:
       } else if hilfslinie.iter == hilfslinien_anzahl - 1 {
         content(
           hilfslinie.EndPunkt,
-          text(fill: hilfslinien-farbe.darken(50%))[$\ P_0,P_#(hilfslinien_anzahl - 1)$],
+          text(fill: hilfslinien-farbe.darken(50%))[$\ P_1,P_#(hilfslinien_anzahl - 1)$],
           anchor: "north",
         )
       } else {
@@ -235,8 +236,6 @@ Gesucht:
           (width_I, height_I),
           stroke: 1pt + transparency.stroke,
           fill: transparency.fill,
-          name: "I'",
-          rotate: 45deg,
         )
         content((width_I / 2, height_I / 2), text(fill: transparency.stroke, $I'_#i_number$))
       })
@@ -251,8 +250,6 @@ Gesucht:
           (width_I, height_I),
           stroke: 1pt + transparency.stroke,
           fill: transparency.fill,
-          name: "I'",
-          rotate: 45deg,
         )
         content((width_I / 2, height_I / 2), text(fill: transparency.stroke, $I'_#i_number$))
       })
@@ -265,9 +262,9 @@ Hilfswerte:
 #pad(left: 2em)[
   Hilflinien Offset $Delta x = w_O / n_"vertical"$
 
-  Hilfslinien Startpunkte $S_i = (Delta x times (i - 1) | h_0 times (0.5 - 0.5 "sign"(tan(phi))))$
+  Hilfslinien Startpunkte $S_i = (Delta x times (i - 1) | h_0 times (0.5 - 0.5 "sign"("cot"(phi))))$
 
-  Hilfslinien Endpunkte $P_i = (h_O abs(tan(phi)) times Delta x times i | h_0 times (0.5 + 0.5 "sign"(tan(phi))))$
+  Hilfslinien Endpunkte $P_i = (h_O abs("cot"(phi)) times Delta x times i | h_0 times (0.5 + 0.5 "sign"("cot"(phi))))$
 ]
 
 Inneres Rechteck $I$:
@@ -301,8 +298,14 @@ $I$:
 
 $O$:
 
+#let dx = calc.min(..hilfslinien.map(h => h.StartPunkt.at(0)), ..hilfslinien.map(h => h.EndPunkt.at(0))) * 1mm
+#let dy = height_I * calc.sin(angle) * 1mm
+
 #box(width: width_O * 1mm, height: height_O * 1mm, clip: true)[
-  #place(dx: width_I * calc.cos(angle) * -1mm, dy: -calc.cos(angle) * height_I * 1mm)[
+  #place(
+    dx: dx,
+    dy: dy,
+  )[
     #cetz.canvas(
       length: (1 / drawing_scale) * 1mm,
       {
