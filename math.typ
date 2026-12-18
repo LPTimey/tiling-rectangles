@@ -302,7 +302,7 @@ $I$:
 $O$:
 
 #box(width: width_O * 1mm, height: height_O * 1mm, clip: true)[
-  #place(dx: -80mm, dy: -20mm)[
+  #place(dx: width_I * calc.cos(angle) * -1mm, dy: -calc.cos(angle) * height_I * 1mm)[
     #cetz.canvas(
       length: (1 / drawing_scale) * 1mm,
       {
