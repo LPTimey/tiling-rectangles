@@ -39,24 +39,27 @@
                         required value="1">
 
                     <label for="angle">Angle</label>
-                    <input id="angle" name="a" type="number" min="0" max="360" step="1" inputmode="numeric" required value="45">
+                    <input id="angle" name="a" type="number" min="0" max="360" step="1" inputmode="numeric" required
+                        value="45">
                 </fieldset>
 
                 <fieldset>
                     <legend>Textures</legend>
+                    <output></output>
 
                     <label for="texture">Inner</label>
                     <input id="texture" name="t" type="file" accept="image/*">
-
+                </fieldset>
+                <section aria-labelledby="preview-heading">
+                    <h2 id="preview-heading">Preview</h2>
+                    <img aria-label="Tiling preview" id="preview">
+                </section>
+                <fieldset>
+                    <legend>Export</legend>
                     <button type="submit" name="svg">Download svg</button>
                     <button type="submit" name="png">Download png</button>
                 </fieldset>
             </form>
-        </section>
-
-        <section aria-labelledby="preview-heading">
-            <h2 id="preview-heading">Preview</h2>
-            <img aria-label="Tiling preview" id="preview">
         </section>
     </main>
 </body>
