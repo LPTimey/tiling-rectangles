@@ -2,7 +2,7 @@
 import { getInnerSize } from "./calc.mjs";
 const preview = document.querySelector("#preview");
 const form = document.querySelector("form");
-const exportButton = document.querySelector("#export");
+const output = document.querySelector("output");
 
 let currentSvgUrl = null; 
 let renderTimer;
@@ -61,7 +61,7 @@ async function makeSvg() {
             .then((blob) => readFileAsDataUrl(blob));
 
     const { width: tileWidth, height: tileHeight } = getInnerSize({ width, height, angleRad, blockRep: blockRepetitions, inlineRep: inlineRepetitions })
-
+    output.innerText = `Inner Image AspectRatio: ${tileWidth/tileHeight}`;
     const svg = `
 <svg xmlns="http://www.w3.org/2000/svg"
      width="${width}" height="${height}"
