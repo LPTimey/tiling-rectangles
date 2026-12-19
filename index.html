@@ -5,14 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tiling Strip Generator</title>
-    <script type="importmap">
-    {
-      "imports": {
-        "three": "./vendor/three.js-r187/build/three.module.js",
-        "three/addons/": "./vendor/three.js-r187/examples/jsm/"
-      }
-    }
-    </script>
+
     <script type="module" src="index.mjs"></script>
 </head>
 
@@ -63,9 +56,8 @@
 
         <section aria-labelledby="preview-heading">
             <h2 id="preview-heading">Preview</h2>
-            <canvas aria-label="Tiling preview" id="preview">
-                Your browser does not support the canvas element.
-            </canvas>
+            <img aria-label="Tiling preview" id="preview">
+                
         </section>
     </main>
 </body>
