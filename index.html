@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tiling Strip Generator</title>
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.js-r187/build/three.module.js",
+        "three/addons/": "./vendor/three.js-r187/examples/jsm/"
+      }
+    }
+    </script>
+    <script type="module" src="index.mjs"></script>
+</head>
+
+<body>
+    <main>
+        <h1>Tiling Strip Generator</h1>
+
+        <section aria-labelledby="configuration-heading">
+            <h2 id="configuration-heading">Configuration</h2>
+
+            <form>
+                <fieldset>
+                    <legend>Outer Rectangle</legend>
+
+                    <label for="width">Width</label>
+                    <input id="width" name="w" type="number" min="1" step="1" inputmode="numeric" required value="500">
+
+                    <label for="height">Height</label>
+                    <input id="height" name="h" type="number" min="1" step="1" inputmode="numeric" required value="500">
+                </fieldset>
+
+                <fieldset>
+                    <legend>Inner Rectangle</legend>
+
+                    <label for="inline-repetitions">Inline Repetitions</label>
+                    <input id="inline-repetitions" name="i" type="number" min="0" max="100" step="1" inputmode="numeric"
+                        required value="1">
+
+                    <label for="block-repetitions">Block Repetitions</label>
+                    <input id="block-repetitions" name="b" type="number" min="0" max="100" step="1" inputmode="numeric"
+                        required value="1">
+
+                    <label for="angle">Angle</label>
+                    <input id="angle" name="a" type="number" min="0" max="360" step="1" inputmode="numeric" required value="45">
+                </fieldset>
+
+                <fieldset>
+                    <legend>Textures</legend>
+
+                    <label for="texture">Inner</label>
+                    <input id="texture" name="t" type="file" accept="image/*">
+
+                    <!-- <a id="download" target="_blank">Download</a> -->
+                     <button type="submit">Download</button>
+                </fieldset>
+            </form>
+        </section>
+
+        <section aria-labelledby="preview-heading">
+            <h2 id="preview-heading">Preview</h2>
+            <canvas aria-label="Tiling preview" id="preview">
+                Your browser does not support the canvas element.
+            </canvas>
+        </section>
+    </main>
+</body>
+
+</html>
