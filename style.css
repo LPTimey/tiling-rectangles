@@ -1,0 +1,9 @@
+@import url("./normalize.css") layer(normalize);
+@import url("./reset.css") layer(reset);
+
+@layer normalize, reset, font, layout;
+
+main{
+    margin-inline: auto;
+    max-width: 740px;
+}

@@ -4,7 +4,14 @@ const preview = document.querySelector("#preview");
 const form = document.querySelector("form");
 const exportButton = document.querySelector("#export");
 
-let currentSvgUrl = null;
+let currentSvgUrl = null; 
+let renderTimer;
+const renderDelay = 1000; // ms
+
+function scheduleRender() {
+    clearTimeout(renderTimer);
+    renderTimer = setTimeout(render, renderDelay);
+}
 
 function readFileAsDataUrl(file) {
     return new Promise((resolve, reject) => {
@@ -53,7 +60,7 @@ async function makeSvg() {
             })
             .then((blob) => readFileAsDataUrl(blob));
 
-    const { width:tileWidth, height:tileHeight } = getInnerSize({ width, height, angleRad, blockRep: blockRepetitions, inlineRep: inlineRepetitions })
+    const { width: tileWidth, height: tileHeight } = getInnerSize({ width, height, angleRad, blockRep: blockRepetitions, inlineRep: inlineRepetitions })
 
     const svg = `
 <svg xmlns="http://www.w3.org/2000/svg"
@@ -75,6 +82,17 @@ async function makeSvg() {
     return svg;
 }
 
+function download(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 async function render() {
     try {
         const svg = await makeSvg();
@@ -94,24 +112,56 @@ async function render() {
     }
 }
 
-form.addEventListener("input", render);
-form.elements.t.addEventListener("change", render);
+form.addEventListener("input", scheduleRender);
+form.elements.t.addEventListener("change", scheduleRender);
 
-exportButton.addEventListener("click", async () => {
+form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
     try {
         const svg = await makeSvg();
-        const url = URL.createObjectURL(
-            new Blob([svg], { type: "image/svg+xml;charset=utf-8" })
-        );
+        const format = e.submitter?.name;
 
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "tiling-rectangle.svg";
-        link.click();
+        if (format === "svg") {
+            download(
+                new Blob([svg], { type: "image/svg+xml;charset=utf-8" }),
+                "tiling-rectangle.svg"
+            );
+            return;
+        }
 
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        if (format === "png") {
+            const width = Number(form.elements.w.value);
+            const height = Number(form.elements.h.value);
+
+            const svgUrl = URL.createObjectURL(
+                new Blob([svg], { type: "image/svg+xml;charset=utf-8" })
+            );
+
+            try {
+                const image = new Image();
+                image.src = svgUrl;
+                await image.decode();
+
+                const canvas = document.createElement("canvas");
+                canvas.width = width;
+                canvas.height = height;
+                canvas.getContext("2d").drawImage(image, 0, 0, width, height);
+
+                const pngBlob = await new Promise((resolve, reject) => {
+                    canvas.toBlob((blob) => {
+                        if (blob) resolve(blob);
+                        else reject(new Error("Could not create PNG."));
+                    }, "image/png");
+                });
+
+                download(pngBlob, "tiling-rectangle.png");
+            } finally {
+                URL.revokeObjectURL(svgUrl);
+            }
+        }
     } catch (error) {
-        console.error("Could not export SVG:", error);
+        console.error("Could not export image:", error);
     }
 });
 
