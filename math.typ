@@ -1,11 +1,53 @@
+#set document(
+  title: "UV-Abbildung und Texturorientierung",
+  author: "Tim Ruland",
+  description: "Geometrische Berechnung einer streckungsfreien Texturabbildung",
+  keywords: ("UV-Abbildung", "Textur", "Geometrie"),
+  date: datetime.today(),
+)
 
+#set page(
+  paper: "a4",
+  numbering: "1",
+)
+
+#set text(
+  lang: "de",
+  size: 11pt,
+)
+
+#set par(
+  justify: true,
+  leading: 0.7em,
+)
+
+#set heading(numbering: "1.1.1")
+
+
+//----------------------------------------------------------\\
+//                     Nutzer Variablen                     \\
+//----------------------------------------------------------\\
 #let width-outer = 237.8
 #let height-outer = 50
 #let wish-dir = 315deg
-#let wish-stack-count = 1
-#let wish-inline-count = 6
+#let wish-stack-count = 2
+#let wish-inline-count = 2
 
-= Vorgaben
+#let angle-is-flexible = true
+#let inline-count-is-flexible = true
+
+//----------------------------------------------------------\\
+//----------------------------------------------------------\\
+
+
+
+//---------------------------------------------------------\\
+//                         Content                         \\
+//---------------------------------------------------------\\
+
+#title()
+
+= Nutzer-Vorgaben
 
 #pad(left: 2em)[
   Gesamtbreite: $X = #width-outer "mm"$
@@ -14,9 +56,9 @@
 
   Gewünschte Stapelgröße: $m = #wish-stack-count$
 
-  Gewünschte Reihengröße: $n = #wish-inline-count$
+  Gewünschte Reihengröße: $n = #wish-inline-count$ #if inline-count-is-flexible { [(flexibel)] }
 
-  Gewünschte Texturorientierung: $phi = #wish-dir.deg() degree$
+  Gewünschte Texturorientierung: $phi = #wish-dir.deg() degree$ #if angle-is-flexible { [(flexibel)] }
 
   Textur: $T$
 ]
@@ -62,15 +104,109 @@
   - Ein streckungsfreies Seitenverhältnis $R$ für die Textur $T$.
 ]
 
-= Calc
+= Berechnungen
 
-== Everything is #strike()[Awesome] Correct?
+#let correct-angle = calc.atan((width-outer / wish-inline-count) / height-outer)
+#let correct-angles = (correct-angle, 180deg - correct-angle, 180deg + correct-angle, 360deg - correct-angle)
+#let wish-angle-correct = correct-angles.any(angle => angle == wish-dir)
 
-== Flexible Angle
+#let correct-inline-count = width-outer * calc.abs(calc.tan(wish-dir)) / height-outer
+#let angle-can-even-be-clean = calc.abs(correct-inline-count - calc.round(correct-inline-count)) < 0.000001
+#let wish-inline-count-correct = angle-can-even-be-clean and correct-inline-count == wish-inline-count
 
-#let correct_angle = calc.atan((width-outer / wish-inline-count) / height-outer)
-#let correct_angles = (correct_angle, 360deg - correct_angle, 180deg + correct_angle, 180deg - correct_angle)
+#let input-correct = wish-angle-correct and wish-inline-count-correct
+
+== Input Check
+Sind die Wunschwerte umsetzbar
+
+=== Wunschdrehung $phi$
+
+Die gewünschte Texturorientierung beträgt
+$phi = #wish-dir.deg() degree$.
+Bei der vorgegebenen Reihengröße $n = #wish-inline-count$
+ergibt sich für eine streckungsfreie Abbildung der geometrisch passende Winkel zu
+
+$
+  phi_"passed"_1 = & arctan((X/n) / Y) &
+  phi_"passed"_2 = & 180degree - phi_"passed"_1 &
+  phi_"passed"_3 = & 180degree + phi_"passed"_1 &
+  phi_"passed"_4 = & 360degree - phi_"passed"_1 \
+  approx & #correct-angles.at(0).deg() degree &
+  approx & #correct-angles.at(1).deg() degree &
+  approx & #correct-angles.at(2).deg() degree &
+  approx & #correct-angles.at(3).deg() degree \
+$
+
+Der Wunschwinkel ist mit den übrigen Vorgaben vereinbar, wenn
+$phi_"passend" equiv phi space mod 360 degree$ gilt.
+
+#if wish-angle-correct [
+  Die gewünschte Drehung ($#wish-dir.deg() degree$) ist mit der vorgegebenen Reihengröße ($#wish-inline-count$) vereinbar.
+] else [
+  Die gewünschte Drehung ($#wish-dir.deg() degree$) ist mit der vorgegebenen Reihengröße ($#wish-inline-count$) nicht exakt vereinbar.
+  Für eine nahtlose Abbildung muss der Winkel und die Reihengröße angepasst werden.
+  #context {
+    if query(<flexible-dir>).len() > 0 [
+      (Siehe @flexible-dir)
+    ] else if query(<flexible-rep>).len() > 0 [
+      (Siehe @flexible-rep)
+    ]
+  }
+]
+
+=== Wunschwiederholung Reihengröße $n$
+
+Bei festgelegtem Winkel ($#wish-dir.deg() degree$) ergibt sich die geometrisch passende Reihenzahl zu
+
+$
+  n_"passend"
+  = X times abs(tan(phi)) / Y
+  = #correct-inline-count
+$
+
+Eine ganzzahlige Reihenzahl ist für eine saubere Wiederholung erforderlich.
+
+#if angle-can-even-be-clean [
+  Die berechnete Reihenzahl liegt hinreichend nahe an einer ganzen Zahl (IEEE float).
+  Die passende ganzzahlige Reihenzahl ist
+  $round(n_"passend") = #calc.round(correct-inline-count)$.
+  #context {
+    if query(<flexible-dir>).len() > 0 [
+      (Siehe @flexible-dir)
+    ] else if query(<flexible-rep>).len() > 0 [
+      (Siehe @flexible-rep)
+    ]
+  }
+] else [
+  Die berechnete Reihenzahl ist nicht ganzzahlig.
+  Bei festgehaltenem Winkel lässt sich daher keine exakt passende ganzzahlige
+  Reihenzahl für das äußere Rechteck erreichen.
+]
 
 
+#if inline-count-is-flexible and angle-can-even-be-clean and not wish-inline-count-correct {
+  [
+    == Flexible Wunschwiederholung <flexible-rep>
+    #{ wish-inline-count = calc.round(correct-inline-count) }
+    Die neue Wiederholungsanzahl $n$ ist jetzt $#wish-inline-count$
+  ]
+} else if angle-is-flexible and not wish-angle-correct {
+  [
+    == Flexibler Winkel <flexible-dir>
 
-== Flexible Repetitions
+    #{ wish-dir = correct-angles.sorted(by: (l, r) => l - wish-dir > r - wish-dir).first() }
+
+    Der neue Drehwinkel $phi$ ist ab jetzt $#wish-dir.deg() degree$.
+  ]
+} else {
+  [
+    == Schicht im Schacht
+    Ohne Kompromisse werden zukünftige Rechnung nicht funktionieren.
+  ]
+}
+
+== AspectRatio
+
+== UVs
+
+= Resultat
